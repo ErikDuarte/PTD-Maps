@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PTD Maps — Prévia 3D Interativa (BUG Iniciante vs Expert)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #141c18;
+      color: #eef5ec;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+      gap: 10px;
+    }
+    body.capture-mode {
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+    body.capture-mode .toolbar,
+    body.capture-mode .statusbar {
+      display: none !important;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #1d2923;
+      border: 1px solid #2e4036;
+      border-radius: 10px;
+      padding: 8px 12px;
+      max-width: 1672px;
+      width: 100%;
+      font-size: 13px;
+    }
+    .toolbar button {
+      background: #2b3c33;
+      color: #eef5ec;
+      border: 1px solid #41594c;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .toolbar button.active {
+      background: #67b63d;
+      color: #0e190b;
+      border-color: #8ee05e;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 1672px;
+      height: 940px;
+      max-width: 100%;
+      aspect-ratio: 1672 / 940;
+      background: #173c37;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    }
+    body.capture-mode .stage-wrap {
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .stage-wrap.half-scale {
+      width: 836px;
+      height: 470px;
+    }
+    #gl-canvas, #tactical-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #tactical-canvas {
+      pointer-events: auto;
+    }
+    .statusbar {
+      font-size: 12px;
+      color: #b7cbb9;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="btn-iniciante" class="active">BUG Fácil</button>
+    <button id="btn-expert">BUG Expert</button>
+    <button id="btn-terra-facil">TERRA Fácil</button>
+    <button id="btn-praia-facil">ÁGUA / Praia Fácil</button>
+    <button id="btn-voador-facil">VOADOR / NORMAL Fácil</button>
+    <button id="btn-planta-facil">PLANTA Fácil</button>
+    <button id="btn-caverna-facil">PEDRA / TERRA (Caverna)</button>
+    <button id="btn-pantano-facil">VENENOSO (Pântano)</button>
+    <button id="btn-fada-facil">NORMAL / FADA Fácil</button>
+    <button id="btn-fogo-facil">FOGO (Caverna de Lava)</button>
+    <span style="opacity:0.4">|</span>
+    <button id="btn-tactical" class="active">Camada Tática</button>
+    <button id="btn-ranges" class="active">Formação 6 Peças + Alcances</button>
+    <button id="btn-wave">Simular Onda Cheia (30+)</button>
+    <button id="btn-half">Escala 836×470</button>
+    <button id="btn-clear-units">Limpar Peças</button>
+  </div>
+
+  <div id="stage-wrap" class="stage-wrap">
+    <canvas id="gl-canvas" width="1672" height="940"></canvas>
+    <canvas id="tactical-canvas" width="1672" height="940"></canvas>
+  </div>
+
+  <div class="statusbar" id="statusbar">Carregando cena Three.js r170...</div>
+
+  <script type="module">
+    import * as THREE from './vendor/three.module.min.js';
+    import {
+      CANVAS_W, CANVAS_H,
+      TFT_TRAINER_ZONE,
+      buildBugHuntScene,
+      setupLighting,
+      pxToWorld,
+      worldToPxExact,
+    } from './bugDioramaBuilder.mjs';
+    import {
+      buildTerraEasyScene,
+      buildPraiaEasyScene,
+    } from './terraPraiaBuilder.mjs';
+    import {
+      buildVoadorNormalScene,
+      buildPlantaScene,
+    } from './voadorPlantaBuilder.mjs';
+    import {
+      buildCavernaRockGroundScene,
+      buildPantanoVenenoScene,
+    } from './cavernaPantanoBuilder.mjs';
+    import {
+      buildFadaNormalScene,
+      buildCavernaFogoScene,
+    } from './fadaFogoBuilder.mjs';
+
+    const params = new URLSearchParams(location.search);
+    const captureMode = params.get('capture') === '1';
+    if (captureMode) document.body.classList.add('capture-mode');
+
+    const glCanvas = document.getElementById('gl-canvas');
+    const tacCanvas = document.getElementById('tactical-canvas');
+    const ctx = tacCanvas.getContext('2d');
+    const stageWrap = document.getElementById('stage-wrap');
+    const statusBar = document.getElementById('statusbar');
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: glCanvas,
+      antialias: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setSize(CANVAS_W, CANVAS_H, false);
+    renderer.setPixelRatio(1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.LinearToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    // Formações táticas demonstrativas (6 unidades) para cada mapa
+    const PRESET_SQUADS = {
+      iniciante: [
+        { type: 'lane', idx: 11, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 20, role: 'Defender', range: 138, block: 3 },
+        { type: 'front', idx: 11, role: 'Fighter', range: 230, block: 1 },
+        { type: 'front', idx: 20, role: 'Fighter', range: 230, block: 1 },
+        { type: 'rear', idx: 2, role: 'Attacker', range: 368, block: 0 },
+        { type: 'rear', idx: 4, role: 'Attacker', range: 368, block: 0 },
+      ],
+      expert: [
+        { type: 'lane', idx: 3, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 11, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 19, role: 'Defender', range: 138, block: 3 },
+        { type: 'front', idx: 10, role: 'Fighter', range: 230, block: 1 },
+        { type: 'rear', idx: 0, role: 'Attacker', range: 368, block: 0 },
+        { type: 'rear', idx: 3, role: 'Attacker', range: 368, block: 0 },
+      ],
+      'terra-facil': [
+        { type: 'lane', idx: 11, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 19, role: 'Defender', range: 138, block: 3 },
+        { type: 'front', idx: 12, role: 'Fighter', range: 230, block: 1 },
+        { type: 'front', idx: 20, role: 'Fighter', range: 230, block: 1 },
+        { type: 'rear', idx: 1, role: 'Attacker', range: 368, block: 0 },
+        { type: 'rear', idx: 4, role: 'Attacker', range: 368, block: 0 },
+      ],
+      'praia-facil': [
+        { type: 'lane', idx: 8, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 18, role: 'Defender', range: 138, block: 3 },
+        { type: 'front', idx: 6, role: 'Fighter', range: 230, block: 1 },
+        { type: 'front', idx: 13, role: 'Fighter', range: 230, block: 1 },
+        { type: 'rear', idx: 1, role: 'Attacker', range: 368, block: 0 },
+        { type: 'rear', idx: 2, role: 'Attacker', range: 368, block: 0 },
+      ],
+      'voador-facil': [
+        { type: 'lane', idx: 8, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 16, role: 'Defender', range: 138, block: 3 },
+        { type: 'front', idx: 7, role: 'Fighter', range: 230, block: 1 },
+        { type: 'front', idx: 15, role: 'Fighter', range: 230, block: 1 },
+        { type: 'rear', idx: 0, role: 'Attacker', range: 368, block: 0 },
+        { type: 'rear', idx: 1, role: 'Attacker', range: 368, block: 0 },
+      ],
+      'planta-facil': [
+        { type: 'lane', idx: 11, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 19, role: 'Defender', range: 138, block: 3 },
+        { type: 'front', idx: 7, role: 'Fighter', range: 230, block: 1 },
+        { type: 'front', idx: 15, role: 'Fighter', range: 230, block: 1 },
+        { type: 'rear', idx: 1, role: 'Attacker', range: 368, block: 0 },
+        { type: 'rear', idx: 3, role: 'Attacker', range: 368, block: 0 },
+      ],
+      'caverna-facil': [
+        { type: 'lane', idx: 7, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 16, role: 'Defender', range: 138, block: 3 },
+        { type: 'front', idx: 12, role: 'Fighter', range: 230, block: 1 },
+        { type: 'front', idx: 20, role: 'Fighter', range: 230, block: 1 },
+        { type: 'rear', idx: 1, role: 'Attacker', range: 368, block: 0 },
+        { type: 'rear', idx: 2, role: 'Attacker', range: 368, block: 0 },
+      ],
+      'pantano-facil': [
+        { type: 'lane', idx: 10, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 15, role: 'Defender', range: 138, block: 3 },
+        { type: 'front', idx: 11, role: 'Fighter', range: 230, block: 1 },
+        { type: 'front', idx: 16, role: 'Fighter', range: 230, block: 1 },
+        { type: 'rear', idx: 0, role: 'Attacker', range: 368, block: 0 },
+        { type: 'rear', idx: 1, role: 'Attacker', range: 368, block: 0 },
+      ],
+      'fada-facil': [
+        { type: 'lane', idx: 7, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 11, role: 'Defender', range: 138, block: 3 },
+        { type: 'front', idx: 8, role: 'Fighter', range: 230, block: 1 },
+        { type: 'front', idx: 17, role: 'Fighter', range: 230, block: 1 },
+        { type: 'rear', idx: 0, role: 'Attacker', range: 368, block: 0 },
+        { type: 'rear', idx: 1, role: 'Attacker', range: 368, block: 0 },
+      ],
+      'fogo-facil': [
+        { type: 'lane', idx: 9, role: 'Defender', range: 138, block: 3 },
+        { type: 'lane', idx: 16, role: 'Defender', range: 138, block: 3 },
+        { type: 'front', idx: 15, role: 'Fighter', range: 230, block: 1 },
+        { type: 'front', idx: 18, role: 'Fighter', range: 230, block: 1 },
+        { type: 'rear', idx: 1, role: 'Attacker', range: 368, block: 0 },
+        { type: 'rear', idx: 3, role: 'Attacker', range: 368, block: 0 },
+      ],
+    };
+
+    const HUNT_FOLDERS = {
+      iniciante: 'clareira-dos-casulos',
+      expert: 'ninho-das-raizes',
+      'terra-facil': 'canion-dourado',
+      'praia-facil': 'praia-dos-corais',
+      'voador-facil': 'colina-dos-ventos',
+      'planta-facil': 'jardim-das-bagas',
+      'caverna-facil': 'caverna-dos-cristais',
+      'pantano-facil': 'pantano-toxico',
+      'fada-facil': 'prado-das-fadas',
+      'fogo-facil': 'caverna-de-fogo',
+    };
+
+    const validModes = Object.keys(HUNT_FOLDERS);
+    const reqMode = params.get('hunt');
+    const state = {
+      mode: validModes.includes(reqMode) ? reqMode : 'iniciante',
+      showTactical: params.get('tactical') !== '0',
+      showRanges: params.get('ranges') === '1',
+      showWave: params.get('wave') === '1',
+      halfScale: params.get('half') === '1',
+      squad: [],
+      hunt: null,
+      built: null,
+      scene: null,
+      enemies: [],
+    };
+
+    if (state.halfScale) stageWrap.classList.add('half-scale');
+
+    async function loadHunt(mode) {
+      state.mode = mode;
+      const folder = HUNT_FOLDERS[mode] || 'clareira-dos-casulos';
+      const resp = await fetch(`../${folder}/hunt.json`);
+      const hunt = await resp.json();
+      state.hunt = hunt;
+
+      const scene = new THREE.Scene();
+      let built;
+      if (mode === 'terra-facil') built = buildTerraEasyScene(hunt);
+      else if (mode === 'praia-facil') built = buildPraiaEasyScene(hunt);
+      else if (mode === 'voador-facil') built = buildVoadorNormalScene(hunt);
+      else if (mode === 'planta-facil') built = buildPlantaScene(hunt);
+      else if (mode === 'caverna-facil') built = buildCavernaRockGroundScene(hunt);
+      else if (mode === 'pantano-facil') built = buildPantanoVenenoScene(hunt);
+      else if (mode === 'fada-facil') built = buildFadaNormalScene(hunt);
+      else if (mode === 'fogo-facil') built = buildCavernaFogoScene(hunt);
+      else built = buildBugHuntScene(hunt, mode);
+
+      scene.background = new THREE.Color(built.theme.skyBg);
+      setupLighting(scene, built.theme);
+      scene.add(built.root);
+
+      state.scene = scene;
+      state.built = built;
+
+      state.squad = (PRESET_SQUADS[mode] || []).map((u) => {
+        const coords = hunt[u.type][u.idx] || hunt[u.type][0];
+        return { ...u, x: coords[0], y: coords[1] };
+      });
+
+      initWaveEnemies(built.sampledPaths);
+
+      ['iniciante', 'expert', 'terra-facil', 'praia-facil', 'voador-facil', 'planta-facil', 'caverna-facil', 'pantano-facil', 'fada-facil', 'fogo-facil'].forEach((m) => {
+        const el = document.getElementById(`btn-${m}`);
+        if (el) el.classList.toggle('active', mode === m);
+      });
+      document.getElementById('btn-tactical').classList.toggle('active', state.showTactical);
+      document.getElementById('btn-ranges').classList.toggle('active', state.showRanges);
+      document.getElementById('btn-wave').classList.toggle('active', state.showWave);
+      document.getElementById('btn-half').classList.toggle('active', state.halfScale);
+
+      statusBar.textContent =
+        `${built.theme.name} | Seed: ${built.metrics.seed} | ` +
+        `Triângulos: ${built.metrics.triangles.toLocaleString('pt-BR')} | ` +
+        `Draw calls: ${built.metrics.drawCalls} | ` +
+        `Erro máx. reprojeção 3D→2D: ${built.metrics.maxReprojErrPx} px | ` +
+        `Vagas: ${hunt.lane.length} lane, ${hunt.front.length} front, ${hunt.rear.length} rear`;
+
+      window.__PTD_READY__ = {
+        mode,
+        id: hunt.id,
+        metrics: built.metrics,
+      };
+    }
+
+    function initWaveEnemies(paths) {
+      state.enemies = [];
+      const nPaths = paths.length;
+      // Cria um momento denso (enxames + tanques + corredores + 2 chefes)
+      for (let p = 0; p < nPaths; p++) {
+        const count = nPaths === 1 ? 26 : 12;
+        for (let k = 0; k < count; k++) {
+          const isRunner = k % 5 === 1;
+          const isTank = k % 6 === 3;
+          state.enemies.push({
+            pathIdx: p,
+            t: (k / count + 0.04 * p) % 0.96,
+            speed: isRunner ? 0.075 : isTank ? 0.028 : 0.045,
+            radius: isTank ? 18 : isRunner ? 11 : 13,
+            color: isRunner ? '#ff5964' : isTank ? '#7f5af0' : '#ff9f43',
+            label: isRunner ? 'Corredor' : isTank ? 'Tanque' : '',
+            isBoss: false,
+            offset: ((k % 3) - 1) * 10,
+          });
+        }
+      }
+      // 2 Chefes grandes (requisito do briefing)
+      state.enemies.push({
+        pathIdx: 0,
+        t: 0.42,
+        speed: 0.022,
+        radius: 28,
+        color: '#e63946',
+        label: 'CHEFE A',
+        isBoss: true,
+        offset: 0,
+      });
+      state.enemies.push({
+        pathIdx: nPaths > 1 ? nPaths - 1 : 0,
+        t: nPaths > 1 ? 0.62 : 0.74,
+        speed: 0.022,
+        radius: 28,
+        color: '#c1121f',
+        label: 'CHEFE B',
+        isBoss: true,
+        offset: 0,
+      });
+    }
+
+    function pointOnPath(pts, tNorm) {
+      const idxF = Math.max(0, Math.min(1, tNorm)) * (pts.length - 1);
+      const i0 = Math.floor(idxF);
+      const i1 = Math.min(pts.length - 1, i0 + 1);
+      const f = idxF - i0;
+      return {
+        x: pts[i0].x + (pts[i1].x - pts[i0].x) * f,
+        y: pts[i0].y + (pts[i1].y - pts[i0].y) * f,
+      };
+    }
+
+    function drawTacticalOverlay(dtSec) {
+      ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+      const hunt = state.hunt;
+      const built = state.built;
+      if (!hunt || !built) return;
+
+      // 1) Camada tática 2D diretamente do JSON (curvas SVG, entradas/saídas e vagas)
+      if (state.showTactical) {
+        // Curvas SVG (eixo central + borda de 92px)
+        hunt.paths.forEach((d, idx) => {
+          const p2d = new Path2D(d);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = 92;
+          ctx.lineCap = 'butt';
+          ctx.lineJoin = 'round';
+          ctx.stroke(p2d);
+
+          ctx.strokeStyle = '#fff5cc';
+          ctx.lineWidth = 3.5;
+          ctx.setLineDash([12, 8]);
+          ctx.stroke(p2d);
+          ctx.restore();
+
+          // Marcadores de Entrada (esq) e Saída (dir)
+          const pts = built.sampledPaths[idx];
+          const start = pts[0];
+          const end = pts[pts.length - 1];
+
+          ctx.save();
+          // Entrada vermelha/laranja
+          ctx.fillStyle = '#ff595e';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(12, start.y - 22, 84, 44, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 16px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`IN ${idx + 1} →`, 54, start.y);
+
+          // Saída azul
+          ctx.fillStyle = '#1982c4';
+          ctx.beginPath();
+          ctx.roundRect(CANVAS_W - 98, end.y - 22, 86, 44, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(`OUT ${idx + 1}`, CANVAS_W - 55, end.y);
+          ctx.restore();
+        });
+
+        // Vagas do JSON (com anel de seleção de raio 40px sutil e centro 16px)
+        const drawSlots = (arr, fill, stroke, tag) => {
+          arr.forEach(([x, y], i) => {
+            // Verifica projeção 3D -> 2D real com pontinho central branco
+            const w = pxToWorld(x, y);
+            const pr = worldToPxExact(w.x, 0, w.z, built.camera);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, 40, 0, Math.PI * 2);
+            ctx.strokeStyle = fill + '44';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(x, y, 16, 0, Math.PI * 2);
+            ctx.fillStyle = fill;
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = stroke;
+            ctx.stroke();
+
+            // Ponto projetado 3D -> 2D para validar alinhamento <= 1px
+            ctx.beginPath();
+            ctx.arc(pr.x, pr.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#102016';
+            ctx.fill();
+
+            const occupied = state.showRanges && state.squad.some((u) => Math.hypot(u.x - x, u.y - y) < 8);
+            if (!occupied) {
+              ctx.fillStyle = 'rgba(10, 20, 14, 0.72)';
+              ctx.font = 'bold 11px monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`${tag}${i}`, x, y - 24);
+            }
+            ctx.restore();
+          });
+        };
+
+        drawSlots(hunt.lane, '#ffd477', '#7a5200', 'L');
+        drawSlots(hunt.front, '#87f5bc', '#0c5c33', 'F');
+        drawSlots(hunt.rear, '#83ceff', '#0a4a7a', 'R');
+
+        // Área Livre do Treinador (TFT) no canto superior direito
+        ctx.save();
+        ctx.fillStyle = 'rgba(130, 245, 190, 0.14)';
+        ctx.strokeStyle = '#9ef5ca';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 6]);
+        ctx.beginPath();
+        ctx.roundRect(TFT_TRAINER_ZONE.x, TFT_TRAINER_ZONE.y, TFT_TRAINER_ZONE.w, TFT_TRAINER_ZONE.h, 18);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(14, 28, 20, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(TFT_TRAINER_ZONE.x + 28, TFT_TRAINER_ZONE.y + TFT_TRAINER_ZONE.h - 40, 290, 28, 7);
+        ctx.fill();
+        ctx.fillStyle = '#d4ffe6';
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ÁREA LIVRE DO TREINADOR (TFT)', TFT_TRAINER_ZONE.x + TFT_TRAINER_ZONE.w / 2, TFT_TRAINER_ZONE.y + TFT_TRAINER_ZONE.h - 26);
+        ctx.restore();
+
+        // Legenda compacta no canto superior esquerdo (acima da linha de ação, sem cobrir vagas)
+        ctx.save();
+        ctx.fillStyle = 'rgba(14, 24, 19, 0.84)';
+        ctx.beginPath();
+        ctx.roundRect(18, 12, 990, 32, 8);
+        ctx.fill();
+        ctx.fillStyle = '#f2f7f0';
+        ctx.font = '600 14px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          `${built.theme.name}   •   Trilha (${hunt.lane.length})   •   Margem (${hunt.front.length})   •   Retaguarda (${hunt.rear.length})   •   Erro 3D→2D: ${built.metrics.maxReprojErrPx}px`,
+          32,
+          28
+        );
+        ctx.restore();
+      }
+
+      // 2) Formação de até 6 peças + círculos de alcance (138 / 230 / 368 px)
+      if (state.showRanges && state.squad.length > 0) {
+        for (const u of state.squad) {
+          const color = u.role === 'Defender' ? '#ffd477' : u.role === 'Fighter' ? '#6bf0a8' : '#6cc8ff';
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(u.x, u.y, u.range, 0, Math.PI * 2);
+          ctx.fillStyle = color + '1a';
+          ctx.fill();
+          ctx.strokeStyle = color + 'cc';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([8, 6]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Peça geométrica de teste removível
+          ctx.beginPath();
+          ctx.arc(u.x, u.y, 22, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#112218';
+          ctx.stroke();
+
+          // Nameplate acima (testando folga visual!)
+          ctx.fillStyle = 'rgba(12, 22, 16, 0.88)';
+          ctx.beginPath();
+          ctx.roundRect(u.x - 46, u.y - 46, 92, 20, 6);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${u.role} (${u.range})`, u.x, u.y - 36);
+          ctx.restore();
+        }
+      }
+
+      // 3) Simulação de momento cheio (enxames, corredores, tanques e 2 chefes)
+      if (state.showWave) {
+        for (const e of state.enemies) {
+          if (!captureMode) {
+            e.t = (e.t + e.speed * dtSec) % 1;
+          }
+          const pts = built.sampledPaths[e.pathIdx];
+          const pos = pointOnPath(pts, e.t);
+          const py = pos.y + e.offset;
+
+          ctx.save();
+          // Sombra no piso
+          ctx.beginPath();
+          ctx.ellipse(pos.x + 4, py + e.radius * 0.65, e.radius * 0.9, e.radius * 0.45, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.fill();
+
+          // Corpo geométrico de teste
+          ctx.beginPath();
+          ctx.arc(pos.x, py, e.radius, 0, Math.PI * 2);
+          ctx.fillStyle = e.color;
+          ctx.fill();
+          ctx.lineWidth = e.isBoss ? 4 : 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Barra de vida acima (testando leitura sob poluição de combate!)
+          const bw = e.isBoss ? 64 : 26;
+          ctx.fillStyle = 'rgba(0,0,0,0.75)';
+          ctx.fillRect(pos.x - bw / 2, py - e.radius - 11, bw, 6);
+          ctx.fillStyle = e.isBoss ? '#ff4d6d' : '#52e06b';
+          ctx.fillRect(pos.x - bw / 2 + 1, py - e.radius - 10, (bw - 2) * (e.isBoss ? 0.72 : 0.85), 4);
+
+          if (e.isBoss) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(e.label, pos.x, py - e.radius - 16);
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    // Interação: clique em qualquer vaga para colocar/remover peças (até 6)
+    tacCanvas.addEventListener('click', (ev) => {
+      if (!state.hunt) return;
+      const rect = tacCanvas.getBoundingClientRect();
+      const px = ((ev.clientX - rect.left) / rect.width) * CANVAS_W;
+      const py = ((ev.clientY - rect.top) / rect.height) * CANVAS_H;
+
+      const candidates = [
+        ...state.hunt.lane.map(([x, y], idx) => ({ type: 'lane', idx, x, y, role: 'Defender', range: 138, block: 3 })),
+        ...state.hunt.front.map(([x, y], idx) => ({ type: 'front', idx, x, y, role: 'Fighter', range: 230, block: 1 })),
+        ...state.hunt.rear.map(([x, y], idx) => ({ type: 'rear', idx, x, y, role: 'Attacker', range: 368, block: 0 })),
+      ];
+
+      let closest = null;
+      let bestD = 42;
+      for (const c of candidates) {
+        const d = Math.hypot(px - c.x, py - c.y);
+        if (d < bestD) { bestD = d; closest = c; }
+      }
+      if (!closest) return;
+
+      const existingIdx = state.squad.findIndex((u) => u.type === closest.type && u.idx === closest.idx);
+      if (existingIdx >= 0) {
+        state.squad.splice(existingIdx, 1);
+      } else if (state.squad.length < 6) {
+        state.squad.push(closest);
+        state.showRanges = true;
+        document.getElementById('btn-ranges').classList.add('active');
+      }
+    });
+
+    // Controles da barra
+    document.getElementById('btn-iniciante').onclick = () => loadHunt('iniciante');
+    document.getElementById('btn-expert').onclick = () => loadHunt('expert');
+    document.getElementById('btn-terra-facil').onclick = () => loadHunt('terra-facil');
+    document.getElementById('btn-praia-facil').onclick = () => loadHunt('praia-facil');
+    document.getElementById('btn-voador-facil').onclick = () => loadHunt('voador-facil');
+    document.getElementById('btn-planta-facil').onclick = () => loadHunt('planta-facil');
+    document.getElementById('btn-caverna-facil').onclick = () => loadHunt('caverna-facil');
+    document.getElementById('btn-pantano-facil').onclick = () => loadHunt('pantano-facil');
+    document.getElementById('btn-fada-facil').onclick = () => loadHunt('fada-facil');
+    document.getElementById('btn-fogo-facil').onclick = () => loadHunt('fogo-facil');
+    document.getElementById('btn-tactical').onclick = (e) => {
+      state.showTactical = !state.showTactical;
+      e.target.classList.toggle('active', state.showTactical);
+    };
+    document.getElementById('btn-ranges').onclick = (e) => {
+      state.showRanges = !state.showRanges;
+      e.target.classList.toggle('active', state.showRanges);
+    };
+    document.getElementById('btn-wave').onclick = (e) => {
+      state.showWave = !state.showWave;
+      e.target.classList.toggle('active', state.showWave);
+    };
+    document.getElementById('btn-half').onclick = (e) => {
+      state.halfScale = !state.halfScale;
+      stageWrap.classList.toggle('half-scale', state.halfScale);
+      e.target.classList.toggle('active', state.halfScale);
+    };
+    document.getElementById('btn-clear-units').onclick = () => { state.squad = []; };
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (state.scene && state.built) {
+        state.built.updateWind(captureMode ? 0.6 : now * 0.001);
+        renderer.render(state.scene, state.built.camera);
+        drawTacticalOverlay(dt);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    await loadHunt(state.mode);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

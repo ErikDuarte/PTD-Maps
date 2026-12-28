@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>PTD Maps — Exportador &amp; Validador GLB 2.0 (Three.js r170)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #141c18; color: #eef5ec; font-family: system-ui, sans-serif; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    body.capture-mode { padding: 0; margin: 0; overflow: hidden; background: #000; }
+    body.capture-mode .bar { display: none !important; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #1d2923; border: 1px solid #2e4036; border-radius: 10px; padding: 8px 12px; max-width: 1672px; width: 100%; font-size: 13px; }
+    .bar select, .bar button { background: #2b3c33; color: #eef5ec; border: 1px solid #41594c; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .bar button.primary { background: #67b63d; color: #0e190b; border-color: #8ee05e; }
+    .stage { position: relative; width: 1672px; height: 940px; max-width: 100%; aspect-ratio: 1672 / 940; overflow: hidden; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <select id="sel-hunt"></select>
+    <button id="btn-export-glb" class="primary">Exportar GLB</button>
+    <button id="btn-save-json">Salvar JSON</button>
+    <button id="btn-load-glb">Validar scene.glb Reaberto</button>
+    <span id="status" style="margin-left:8px;opacity:0.85;">Pronto</span>
+  </div>
+  <div class="stage">
+    <canvas id="gl-canvas" width="1672" height="940"></canvas>
+    <canvas id="tactical-canvas" width="1672" height="940"></canvas>
+  </div>
+
+  <script type="module">
+    import * as THREE from './vendor/three.module.min.js';
+    import { GLTFExporter } from './vendor/GLTFExporter.js';
+    import { GLTFLoader } from './vendor/GLTFLoader.js';
+    import {
+      CANVAS_W, CANVAS_H, TFT_TRAINER_ZONE,
+      buildBugHuntScene, setupLighting, pxToWorld, worldToPxExact,
+      createOfficialCamera, sampleSvgPathPx, resamplePolyline,
+    } from './bugDioramaBuilder.mjs';
+    import { buildTerraEasyScene, buildPraiaEasyScene } from './terraPraiaBuilder.mjs';
+    import { buildVoadorNormalScene, buildPlantaScene } from './voadorPlantaBuilder.mjs';
+    import { buildCavernaRockGroundScene, buildPantanoVenenoScene } from './cavernaPantanoBuilder.mjs';
+    import { buildFadaNormalScene, buildCavernaFogoScene } from './fadaFogoBuilder.mjs';
+
+    const HUNTS = [
+      { mode: 'iniciante',     folder: 'clareira-dos-casulos', build: (h) => buildBugHuntScene(h, 'iniciante') },
+      { mode: 'expert',        folder: 'ninho-das-raizes',     build: (h) => buildBugHuntScene(h, 'expert') },
+      { mode: 'terra-facil',   folder: 'canion-dourado',       build: (h) => buildTerraEasyScene(h) },
+      { mode: 'praia-facil',   folder: 'praia-dos-corais',     build: (h) => buildPraiaEasyScene(h) },
+      { mode: 'voador-facil',  folder: 'colina-dos-ventos',    build: (h) => buildVoadorNormalScene(h) },
+      { mode: 'planta-facil',  folder: 'jardim-das-bagas',     build: (h) => buildPlantaScene(h) },
+      { mode: 'caverna-facil', folder: 'caverna-dos-cristais', build: (h) => buildCavernaRockGroundScene(h) },
+      { mode: 'pantano-facil', folder: 'pantano-toxico',       build: (h) => buildPantanoVenenoScene(h) },
+      { mode: 'fada-facil',    folder: 'prado-das-fadas',      build: (h) => buildFadaNormalScene(h) },
+      { mode: 'fogo-facil',    folder: 'caverna-de-fogo',      build: (h) => buildCavernaFogoScene(h) },
+    ];
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('capture') === '1') document.body.classList.add('capture-mode');
+
+    const sel = document.getElementById('sel-hunt');
+    HUNTS.forEach((h) => {
+      const opt = document.createElement('option');
+      opt.value = h.folder; opt.textContent = `${h.folder} (${h.mode})`;
+      sel.appendChild(opt);
+    });
+
+    const glCanvas = document.getElementById('gl-canvas');
+    const tacCanvas = document.getElementById('tactical-canvas');
+    const ctx = tacCanvas.getContext('2d');
+    const statusEl = document.getElementById('status');
+
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(CANVAS_W, CANVAS_H, false);
+    renderer.setPixelRatio(1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.LinearToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    let currentHunt = null;
+    let currentBuilt = null;
+    let currentMeta = null;
+
+    function drawTactical(hunt, sampledPaths, themeName, maxErrPx, show) {
+      ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+      tacCanvas.style.display = show ? 'block' : 'none';
+      if (!show) return;
+      hunt.paths.forEach((d, idx) => {
+        const p2d = new Path2D(d);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 92; ctx.lineCap = 'butt'; ctx.lineJoin = 'round'; ctx.stroke(p2d);
+        ctx.strokeStyle = '#fff5cc'; ctx.lineWidth = 3.5; ctx.setLineDash([12, 8]); ctx.stroke(p2d);
+        ctx.restore();
+        const pts = sampledPaths[idx];
+        const start = pts[0], end = pts[pts.length - 1];
+        ctx.save();
+        ctx.fillStyle = '#ff595e'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(12, start.y - 22, 84, 44, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 16px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`IN ${idx + 1} →`, 54, start.y);
+        ctx.fillStyle = '#1982c4';
+        ctx.beginPath(); ctx.roundRect(CANVAS_W - 98, end.y - 22, 86, 44, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.fillText(`OUT ${idx + 1}`, CANVAS_W - 55, end.y);
+        ctx.restore();
+      });
+      const drawSlots = (arr, fill, stroke, tag) => {
+        arr.forEach(([x, y], i) => {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(x, y, 40, 0, Math.PI * 2); ctx.strokeStyle = fill + '44'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = stroke; ctx.stroke();
+          ctx.fillStyle = 'rgba(10,20,14,0.78)'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`${tag}${i}`, x, y - 24);
+          ctx.restore();
+        });
+      };
+      drawSlots(hunt.lane, '#ffd477', '#7a5200', 'L');
+      drawSlots(hunt.front, '#87f5bc', '#0c5c33', 'F');
+      drawSlots(hunt.rear, '#83ceff', '#0a4a7a', 'R');
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(130,245,190,0.14)'; ctx.strokeStyle = '#9ef5ca'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
+      ctx.beginPath(); ctx.roundRect(TFT_TRAINER_ZONE.x, TFT_TRAINER_ZONE.y, TFT_TRAINER_ZONE.w, TFT_TRAINER_ZONE.h, 18); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(14,28,20,0.85)';
+      ctx.beginPath(); ctx.roundRect(TFT_TRAINER_ZONE.x + 28, TFT_TRAINER_ZONE.y + TFT_TRAINER_ZONE.h - 40, 290, 28, 7); ctx.fill();
+      ctx.fillStyle = '#d4ffe6'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('ÁREA LIVRE DO TREINADOR (TFT)', TFT_TRAINER_ZONE.x + TFT_TRAINER_ZONE.w / 2, TFT_TRAINER_ZONE.y + TFT_TRAINER_ZONE.h - 26);
+
+      ctx.fillStyle = 'rgba(14,24,19,0.84)'; ctx.beginPath(); ctx.roundRect(18, 12, 990, 32, 8); ctx.fill();
+      ctx.fillStyle = '#f2f7f0'; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`${themeName} [GLB Validado] • Trilha (${hunt.lane.length}) • Margem (${hunt.front.length}) • Retaguarda (${hunt.rear.length}) • Erro 3D→2D: ${maxErrPx}px`, 32, 28);
+      ctx.restore();
+    }
+
+    async function buildByFolder(folder) {
+      const meta = HUNTS.find((h) => h.folder === folder) || HUNTS[0];
+      currentMeta = meta;
+      sel.value = meta.folder;
+      const resp = await fetch(`../${meta.folder}/hunt.json`);
+      const hunt = await resp.json();
+      const built = meta.build(hunt);
+      currentHunt = hunt;
+      currentBuilt = built;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(built.theme.skyBg);
+      setupLighting(scene, built.theme);
+      scene.add(built.root);
+      renderer.render(scene, built.camera);
+      drawTactical(hunt, built.sampledPaths, built.theme.name, built.metrics.maxReprojErrPx, params.get('tactical') === '1');
+      statusEl.textContent = `${built.theme.name} | ${built.metrics.triangles} tris | ${built.metrics.drawCalls} drawCalls`;
+      return { hunt, built, meta };
+    }
+
+    async function exportGlbBase64(folder) {
+      const { hunt, built } = await buildByFolder(folder);
+      const exporter = new GLTFExporter();
+      const ab = await new Promise((resolve, reject) => {
+        exporter.parse(built.root, (res) => resolve(res), (err) => reject(err), { binary: true, onlyVisible: true });
+      });
+      const bytes = new Uint8Array(ab);
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      return {
+        folder,
+        id: hunt.id,
+        themeName: built.theme.name,
+        metrics: built.metrics,
+        byteLength: bytes.length,
+        base64: btoa(bin),
+        theme: {
+          skyBg: built.theme.skyBg,
+          sunColor: built.theme.sunColor,
+          sunIntensity: built.theme.sunIntensity,
+          hemiSky: built.theme.hemiSky,
+          hemiGround: built.theme.hemiGround,
+          hemiIntensity: built.theme.hemiIntensity,
+        },
+      };
+    }
+
+    async function loadAndRenderGlb(folder, showTactical = false) {
+      const meta = HUNTS.find((h) => h.folder === folder) || HUNTS[0];
+      const resp = await fetch(`../${meta.folder}/hunt.json`);
+      const hunt = await resp.json();
+      const builtRef = meta.build(hunt); // apenas para theme e sampledPaths de referência
+      const camera = createOfficialCamera();
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(builtRef.theme.skyBg);
+      setupLighting(scene, builtRef.theme);
+
+      const loader = new GLTFLoader();
+      const gltf = await loader.loadAsync(`../${meta.folder}/scene.glb`);
+      const glbRoot = gltf.scene;
+      const groupNames = [];
+      let triangles = 0, drawCalls = 0;
+      glbRoot.traverse((obj) => {
+        if (obj.isGroup || obj.type === 'Object3D') {
+          if (['Ground', 'Roads', 'Vegetation', 'Props', 'Animated'].includes(obj.name)) groupNames.push(obj.name);
+        }
+        if (obj.isMesh) {
+          drawCalls++;
+          const g = obj.geometry;
+          if (g) triangles += g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+          const isGroundOrRoad = obj.parent && (obj.parent.name === 'Ground' || obj.parent.name === 'Roads' || obj.name.startsWith('Ground_') || obj.name.startsWith('Road_'));
+          obj.receiveShadow = true;
+          obj.castShadow = !isGroundOrRoad;
+        }
+      });
+      scene.add(glbRoot);
+      renderer.render(scene, camera);
+
+      const allSlots = [...hunt.lane, ...hunt.front, ...hunt.rear];
+      let maxErr = 0;
+      for (const [x, y] of allSlots) {
+        const w = pxToWorld(x, y);
+        const pr = worldToPxExact(w.x, 0, w.z, camera);
+        maxErr = Math.max(maxErr, Math.hypot(pr.x - x, pr.y - y));
+      }
+      const sampledPaths = hunt.paths.map((d) => resamplePolyline(sampleSvgPathPx(d, 28, 10), 9));
+      drawTactical(hunt, sampledPaths, builtRef.theme.name, Number(maxErr.toFixed(4)), showTactical);
+      statusEl.textContent = `GLB Reaberto OK: ${meta.folder} | grupos=[${groupNames.join(',')}] | ${Math.round(triangles)} tris | ${drawCalls} drawCalls`;
+      return {
+        folder,
+        id: hunt.id,
+        themeName: builtRef.theme.name,
+        groups: [...new Set(groupNames)],
+        triangles: Math.round(triangles),
+        drawCalls,
+        maxReprojErrPx: Number(maxErr.toFixed(4)),
+        slots: { lane: hunt.lane.length, front: hunt.front.length, rear: hunt.rear.length },
+        seed: builtRef.metrics.seed,
+      };
+    }
+
+    // Expor API para automação Playwright e botões manuais
+    window.__PTD_EXPORT__ = { HUNTS: HUNTS.map((h) => h.folder), exportGlbBase64, loadAndRenderGlb };
+
+    document.getElementById('btn-export-glb').onclick = async () => {
+      const res = await exportGlbBase64(sel.value);
+      const binStr = atob(res.base64);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
+      a.download = 'scene.glb';
+      a.click();
+    };
+    document.getElementById('btn-save-json').onclick = () => {
+      if (!currentHunt) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(currentHunt, null, 2)], { type: 'application/json' }));
+      a.download = 'hunt.json';
+      a.click();
+    };
+    document.getElementById('btn-load-glb').onclick = () => loadAndRenderGlb(sel.value, true);
+    sel.onchange = () => buildByFolder(sel.value);
+
+    const initFolder = params.get('folder') || HUNTS[0].folder;
+    if (params.get('mode') === 'validate') {
+      await loadAndRenderGlb(initFolder, params.get('tactical') === '1');
+    } else {
+      await buildByFolder(initFolder);
+    }
+    window.__PTD_EXPORT_READY__ = true;
+  </script>
+</body>
+</html>

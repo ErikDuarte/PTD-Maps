@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 940" width="1672" height="940">
+  <rect width="1672" height="940" fill="#96dc68"/>
+  <rect x="1310" y="18" width="345" height="212" rx="18" fill="rgba(130,245,190,0.16)" stroke="#9ef5ca" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="1482" y="212" fill="#d4ffe6" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle">AREA LIVRE DO TREINADOR (TFT)</text>
+  <path d="M0 300 H224 Q270 300 270 346 V634 Q270 680 316 680 H604 Q650 680 650 634 V256 Q650 210 696 210 H964 Q1010 210 1010 256 V574 Q1010 620 1056 620 H1194 Q1240 620 1240 574 V476 Q1240 430 1286 430 H1672" fill="none" stroke="#f6eae2" stroke-width="92" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M0 300 H224 Q270 300 270 346 V634 Q270 680 316 680 H604 Q650 680 650 634 V256 Q650 210 696 210 H964 Q1010 210 1010 256 V574 Q1010 620 1056 620 H1194 Q1240 620 1240 574 V476 Q1240 430 1286 430 H1672" fill="none" stroke="#fff5cc" stroke-width="3" stroke-dasharray="12 8"/>
+  <circle cx="108" cy="300" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="108" cy="300" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="108" y="304" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L0</text>
+  <circle cx="238" cy="301" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="238" cy="301" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="238" y="305" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L1</text>
+  <circle cx="270" cy="416" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="270" cy="416" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="270" y="420" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L2</text>
+  <circle cx="270" cy="547" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="270" cy="547" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="270" y="551" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L3</text>
+  <circle cx="286" cy="672" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="286" cy="672" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="286" y="676" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L4</text>
+  <circle cx="415" cy="680" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="415" cy="680" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="415" y="684" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L5</text>
+  <circle cx="546" cy="680" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="546" cy="680" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="546" y="684" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L6</text>
+  <circle cx="650" cy="637" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="650" cy="637" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="650" y="641" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L7</text>
+  <circle cx="650" cy="506" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="650" cy="506" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="650" y="510" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L8</text>
+  <circle cx="650" cy="376" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="650" cy="376" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="650" y="380" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L9</text>
+  <circle cx="651" cy="245" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="651" cy="245" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="651" y="249" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L10</text>
+  <circle cx="763" cy="210" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="763" cy="210" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="763" y="214" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L11</text>
+  <circle cx="893" cy="210" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="893" cy="210" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="893" y="214" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L12</text>
+  <circle cx="1009" cy="241" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1009" cy="241" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="1009" y="245" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L13</text>
+  <circle cx="1010" cy="372" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1010" cy="372" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="1010" y="376" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L14</text>
+  <circle cx="1010" cy="502" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1010" cy="502" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="1010" y="506" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L15</text>
+  <circle cx="1040" cy="618" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1040" cy="618" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="1040" y="622" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L16</text>
+  <circle cx="1170" cy="620" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1170" cy="620" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="1170" y="624" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L17</text>
+  <circle cx="1240" cy="542" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1240" cy="542" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="1240" y="546" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L18</text>
+  <circle cx="1276" cy="431" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1276" cy="431" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="1276" y="435" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L19</text>
+  <circle cx="1407" cy="430" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1407" cy="430" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="1407" y="434" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L20</text>
+  <circle cx="1537" cy="430" r="40" fill="none" stroke="#ffd477" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1537" cy="430" r="16" fill="#ffd477" stroke="#7a5200" stroke-width="2.5"/>
+  <text x="1537" y="434" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">L21</text>
+  <circle cx="130" cy="204" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="130" cy="204" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="130" y="208" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F0</text>
+  <circle cx="130" cy="396" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="130" cy="396" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="130" y="400" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F1</text>
+  <circle cx="174" cy="515" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="174" cy="515" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="174" y="519" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F2</text>
+  <circle cx="174" cy="645" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="174" cy="645" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="174" y="649" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F3</text>
+  <circle cx="366" cy="305" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="366" cy="305" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="366" y="309" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F4</text>
+  <circle cx="366" cy="445" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="366" cy="445" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="366" y="449" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F5</text>
+  <circle cx="366" cy="584" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="366" cy="584" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="366" y="588" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F6</text>
+  <circle cx="554" cy="305" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="554" cy="305" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="554" y="309" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F7</text>
+  <circle cx="554" cy="445" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="554" cy="445" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="554" y="449" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F8</text>
+  <circle cx="554" cy="584" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="554" cy="584" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="554" y="588" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F9</text>
+  <circle cx="340" cy="776" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="340" cy="776" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="340" y="780" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F10</text>
+  <circle cx="475" cy="776" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="475" cy="776" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="475" y="780" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F11</text>
+  <circle cx="610" cy="776" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="610" cy="776" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="610" y="780" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F12</text>
+  <circle cx="715" cy="114" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="715" cy="114" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="715" y="118" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F13</text>
+  <circle cx="835" cy="114" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="835" cy="114" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="835" y="118" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F14</text>
+  <circle cx="955" cy="114" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="955" cy="114" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="955" y="118" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F15</text>
+  <circle cx="746" cy="315" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="746" cy="315" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="746" y="319" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F16</text>
+  <circle cx="746" cy="455" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="746" cy="455" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="746" y="459" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F17</text>
+  <circle cx="746" cy="595" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="746" cy="595" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="746" y="599" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F18</text>
+  <circle cx="914" cy="315" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="914" cy="315" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="914" y="319" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F19</text>
+  <circle cx="914" cy="455" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="914" cy="455" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="914" y="459" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F20</text>
+  <circle cx="914" cy="595" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="914" cy="595" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="914" y="599" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F21</text>
+  <circle cx="1125" cy="520" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1125" cy="520" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="1125" y="524" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F22</text>
+  <circle cx="1075" cy="716" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1075" cy="716" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="1075" y="720" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F23</text>
+  <circle cx="1205" cy="716" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1205" cy="716" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="1205" y="720" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F24</text>
+  <circle cx="1335" cy="334" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1335" cy="334" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="1335" y="338" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F25</text>
+  <circle cx="1465" cy="334" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1465" cy="334" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="1465" y="338" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F26</text>
+  <circle cx="1585" cy="334" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1585" cy="334" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="1585" y="338" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F27</text>
+  <circle cx="1345" cy="526" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1345" cy="526" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="1345" y="530" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F28</text>
+  <circle cx="1475" cy="526" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1475" cy="526" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="1475" y="530" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F29</text>
+  <circle cx="1595" cy="526" r="40" fill="none" stroke="#87f5bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1595" cy="526" r="16" fill="#87f5bc" stroke="#0c5c33" stroke-width="2.5"/>
+  <text x="1595" y="530" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">F30</text>
+  <circle cx="460" cy="155" r="40" fill="none" stroke="#83ceff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="460" cy="155" r="16" fill="#83ceff" stroke="#0a4a7a" stroke-width="2.5"/>
+  <text x="460" y="159" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">R0</text>
+  <circle cx="460" cy="445" r="40" fill="none" stroke="#83ceff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="460" cy="445" r="16" fill="#83ceff" stroke="#0a4a7a" stroke-width="2.5"/>
+  <text x="460" y="449" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">R1</text>
+  <circle cx="830" cy="735" r="40" fill="none" stroke="#83ceff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="830" cy="735" r="16" fill="#83ceff" stroke="#0a4a7a" stroke-width="2.5"/>
+  <text x="830" y="739" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">R2</text>
+  <circle cx="1160" cy="225" r="40" fill="none" stroke="#83ceff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1160" cy="225" r="16" fill="#83ceff" stroke="#0a4a7a" stroke-width="2.5"/>
+  <text x="1160" y="229" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">R3</text>
+  <circle cx="1375" cy="695" r="40" fill="none" stroke="#83ceff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1375" cy="695" r="16" fill="#83ceff" stroke="#0a4a7a" stroke-width="2.5"/>
+  <text x="1375" y="699" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">R4</text>
+  <circle cx="1545" cy="705" r="40" fill="none" stroke="#83ceff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="1545" cy="705" r="16" fill="#83ceff" stroke="#0a4a7a" stroke-width="2.5"/>
+  <text x="1545" y="709" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">R5</text>
+  <circle cx="85" cy="785" r="40" fill="none" stroke="#83ceff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="85" cy="785" r="16" fill="#83ceff" stroke="#0a4a7a" stroke-width="2.5"/>
+  <text x="85" y="789" fill="#102016" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">R6</text>
+</svg>
